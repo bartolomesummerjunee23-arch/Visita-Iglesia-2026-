@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visita Iglesia 2026</title>
+
+<style>
+:root{--bg:#000;--card:#111;--text:#eee;--accent:#9a8b95}
+body{margin:0;font-family:Arial;background:var(--bg);color:var(--text)}
+.hero{min-height:60vh;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),url('https://images.unsplash.com/photo-1549880338-65ddcdfd017b') center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:var(--card);border-radius:12px;margin-bottom:16px;overflow:hidden;transition:0.3s}
+.card.visited{border:2px solid #9a8b95;background:#1a1a1a}
+.card-header{padding:15px;background:var(--accent);cursor:pointer}
+.card-content{display:none;padding:15px}
+.card.active .card-content{display:block}
+img{width:100%;border-radius:10px;margin:10px 0}
+button{padding:8px 12px;border:none;border-radius:6px;background:var(--accent);color:#fff;margin-top:10px}
+.map-box{background:#111;border-radius:12px;padding:10px;margin-bottom:20px}
+#liveMap{width:100%;height:300px;border-radius:10px}
+</style>
+
+<style>
+/* ✨ Sacred polish */
+body{scroll-behavior:smooth}
+.card-header::before{content:"✝️ ";opacity:0.7}
+.card-content{animation:fadeIn 0.8s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.divider{height:1px;background:rgba(255,255,255,0.1);margin:20px 0}
+.start-btn{display:block;margin:20px auto;padding:12px 20px;background:#9a8b95;border-radius:20px;text-align:center;font-weight:bold}
+</style>
+
+</head>
+<body>
+
+<section class="hero" onclick="startAmbient()">
+<div>
+<h1>𝐕𝐈𝐒𝐈𝐓𝐀 𝐈𝐆𝐋𝐄𝐒𝐈𝐀 𝟐𝟎𝟐𝟔</h1>
+<p><i>“A Sacred Pilgrimage of Prayer and Reflection”</i></p>
+<p>Date: March 29, 2026 • 07:00 AM</p>
+</div>
+</section>
+
+<div class="container">
+
+<button class="start-btn" onclick="startJourney()">🙏 Begin Prayer Journey</button>
+
+<div class="map-box">
+<h3>📍 Live Map</h3>
+<div id="liveMap"></div>
+</div>
+
+<div id="progressBox" style="background:#111;padding:15px;border-radius:12px;margin-bottom:20px">
+<p id="progressText">0 / 14 visited</p>
+<div style="background:#333;border-radius:10px;height:10px">
+<div id="progressBar" style="height:10px;width:0%;background:#9a8b95"></div>
+</div>
+</div>
+
+<div class="card active">
+<div class="card-header">Opening Prayer</div>
+<div class="card-content" style="display:block">
+<p>
+ALL: My Lord, Jesus Christ,<br><br>
+You have made this journey to die for me with unspeakable love;<br>
+and I have so many times ungratefully abandoned You.<br>
+But now I love You with all my heart;<br>
+and, because I love You, I am sincerely sorry for ever having offended You.<br><br>
+Pardon me, my God, and permit me to accompany You on this journey.<br>
+You go to die for love of me;<br>
+I want, my beloved Redeemer, to die for love of You.<br>
+My Jesus, I will live and die always united to You.<br><br>
+<i>At the cross her station keeping<br>
+Stood the mournful Mother weeping<br>
+Close to Jesus to the last</i>
+</p>
+</div>
+</div>
+
+<div id="cards"></div>
+
+<div class="card active">
+<div class="card-header">Closing Prayers</div>
+<div class="card-content" style="display:block">
+<p>
+<b>Prayer to Jesus Christ Crucified</b><br><br>
+My good and dear Jesus,<br>
+I kneel before You,<br>
+asking You most earnestly<br>
+to engrave upon my heart<br>
+a deep and lively faith, hope, and charity,<br>
+with true repentance for my sins,<br>
+and a firm resolve to make amends.<br><br>
+As I reflect upon Your five wounds,<br>
+and dwell upon them<br>
+with deep compassion and grief,<br>
+I recall, good Jesus,<br>
+the words the Prophet David spoke long ago concerning Yourself:<br>
+“They pierced My hands and My feet;<br>
+they have numbered all My bones.”<br><br>
+
+<b>Closing Prayer</b><br><br>
+Lord Jesus Christ, by the power of the Holy Spirit,<br>
+You were drawn by the Father from the darkness of death to the light of a new life in glory.<br><br>
+Grant that the sign of the empty tomb may speak to us and to future generations<br>
+and become a wellspring of living faith, generous love, and unshakeable hope.<br><br>
+To you, O Jesus, Whose presence, hidden and victorious,<br>
+fills the history of the world, be honour and glory forever and ever. Amen.
+</p>
+</div>
+</div>
+
+</div>
+
+<script>
+
+const churches = [
+{name:"Shrine of Jesus the Way, the Truth, and the Life (MOA Complex), SM Mall of Asia Complex, Pasay City, Metro Manila", img:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Jesus_the_Way_Truth_and_Life_Pasay.jpg"},
+{name:"National Shrine of Our Mother of Perpetual Help (Baclaran Church), Roxas Blvd, Parañaque City, Metro Manila", img:"https://upload.wikimedia.org/wikipedia/commons/3/32/Baclaran_Church_2024-03-06.jpg"},
+{name:"Our Lady of Remedies Parish (Malate Church), Malate, Manila", img:"https://upload.wikimedia.org/wikipedia/commons/b/b6/Malate_Church_2024.jpg"},
+{name:"Assumption Parish, San Lorenzo Village, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/7/7e/Assumption_Church_Makati.jpg"},
+{name:"Santisima Trinidad Parish, Brgy. Olympia, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/0/0c/Santisima_Trinidad_Makati.jpg"},
+{name:"Sacred Heart Parish, San Antonio Village, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/5/5c/Sacred_Heart_Makati.jpg"},
+{name:"National Shrine of St. John Bosco, Don Bosco, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/1/12/Don_Bosco_Makati.jpg"},
+{name:"Saints Peter and Paul Parish, Poblacion, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/9/9b/Peter_and_Paul_Makati.jpg"},
+{name:"San Roque Parish Cathedral (St. Andrew the Apostle), Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/0/0f/St_Andrew_Cathedral_Makati.jpg"},
+{name:"Parish of Our Lady of the Abandoned (Archdiocese of Manila), Coronado Street, Hulo, Mandaluyong City, Metro Manila, 710 E. Pantaleon", img:"https://upload.wikimedia.org/wikipedia/commons/3/30/Our_Lady_of_the_Abandoned.jpg"},
+{name:"Nuestra Señora de Gracia Parish, Guadalupe Viejo, Makati City", img:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Nuestra_Senora_de_Gracia.jpg"},
+{name:"Minor Basilica of the National Shrine of Our Lady of Mount Carmel, Broadway Ave, Cubao, Quezon City", img:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Mt_Carmel_Cubao.jpg"},
+{name:"Immaculate Conception Cathedral of Cubao, Lantana St, Cubao, Quezon City", img:"https://upload.wikimedia.org/wikipedia/commons/8/8c/Cubao_Cathedral%2C_Q.C.%2C_June_2025.jpg"},
+{name:"Santa Clara Monastery, Katipunan Ave, Quezon City", img:"https://upload.wikimedia.org/wikipedia/commons/5/5b/Santa_Clara_Manila.jpg"}
+];
+
+// 🔒 YOUR FULL PRAYERS GO HERE (paste your exact text per station)
+const meditations = {
+1:`<b>The First Station: Pilate Condemns Jesus to Die</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how Jesus Christ, after being scourged and crowned with thorns, was unjustly condemned by Pilate to die on the cross. (Kneel)<br><br>
+R: My adorable Jesus,<br>
+it was not Pilate;<br>
+no, it was my sins that condemned You to die.<br>
+I beseech You, by the merits of this sorrowful journey,<br>
+to assist my soul on its journey to eternity.<br>
+I love You, beloved Jesus;<br>
+I love You more than I love myself.<br>
+With all my heart I repent of ever having offended You.<br>
+Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Through her heart, His sorrow sharing<br>
+All His bitter anguish bearing<br>
+Now at length the sword has passed</i>`,
+
+2:`<b>The Second Station: Jesus Accepts His Cross</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider Jesus as He walked this road with the cross on His shoulders, thinking of us, and offering to His Father in our behalf, the death He was about to suffer. (Kneel)<br><br>
+R: My most beloved Jesus,<br>
+I embrace all the sufferings You have destined for me until death.<br>
+I beg You, by all You suffered in carrying Your cross,<br>
+to help me carry mine with Your perfect peace and resignation.<br>
+I love You, Jesus, my love;<br>
+I repent of ever having offended You.<br>
+Never let me separate myself from You again.<br>
+Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>O, how sad and sore distressed<br>
+Was that Mother highly blessed<br>
+Of the sole Begotten One</i>`,
+
+3:`<b>The Third Station: Jesus Falls the First Time</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider the first fall of Jesus. Loss of blood from the scourging and crowning with thorns had so weakened Him that He could hardly walk; and yet He had to carry that great load upon His shoulders. As the soldiers struck Him cruelly, He fell several times under the heavy cross. (Kneel)<br><br>
+R: My beloved Jesus, / it was not the weight of the cross / but the weight of my sins which made You suffer so much. / By the merits of this first fall, / save me from falling into mortal sin. / I love You, O my Jesus, with all my heart; / I am sorry that I have offended You. / May I never offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Christ above in torment hangs<br>
+She beneath beholds the pangs<br>
+Of her dying, glorious Son</i>`,
+
+4:`<b>The Fourth Station: Jesus Meets His Afflicted Mother</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how the Son met his Mother on His way to Calvary. Jesus and Mary gazed at each other and their looks became as so many arrows to wound those hearts which loved each other so tenderly (Kneel)<br><br>
+R: My most loving Jesus, / by the pain You suffered in this meeting / grant me the grace of being truly devoted to Your most holy Mother. / And You, my Queen, who was overwhelmed with sorrow, / obtain for me by Your prayers / a tender and a lasting remembrance of the passion of Your divine Son. / I love You, Jesus, my Love, above all things. / I repent of ever having offended You. / Never allow me to offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Is there one who would not weep,<br>
+‘whelmed in miseries so deep<br>
+Christ’s dear Mother to behold.</i>`,
+
+5:`<b>The Fifth Station: Simon Helps Jesus Carry the Cross</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how weak and weary Jesus was. At each step He was at the point of expiring. Fearing that He would die on the way when they wished Him to die the infamous death of the cross, they forced Simon of Cyrene to help carry the cross after Our Lord. (Kneel)<br><br>
+R: My beloved Jesus / I will not refuse the cross as Simon did: / I accept it and embrace it. / I accept in particular the death that is destined for me / with all the pains that may accompany it. / I unite it to Your death / and I offer it to You. / You have died for love of me; / I will die for love of You and to please You. / Help me by Your grace. / I love You, Jesus, my Love; / I repent of ever having offended You. / Never let me offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Can the human heart refrain<br>
+From partaking in her pain<br>
+In that Mother’s pain untold?</i>`,
+
+6:`<b>The Sixth Station: Veronica Offers Her Veil to Jesus</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider the compassion of the holy woman, Veronica. Seeing Jesus in such distress, His face bathed in sweat and blood, she presented Him with her veil. Jesus wiped His face, and left upon the cloth the image of his sacred countenance. (Kneel)<br><br>
+R: My beloved Jesus, / Your face was beautiful before You began this journey; / but, now, it no longer appears beautiful / and is disfigured with wounds and blood. / Alas, my soul also was once beautiful / when it received Your grace in Baptism; / but I have since disfigured it with my sins. / You alone, my Redeemer, can restore it to its former beauty. / Do this by the merits of Your passion; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Bruised, derided, cursed, defiled<br>
+She beheld her tender Child<br>
+All with bloody scourges rent.</i>`,
+
+7:`<b>The Seventh Station: Jesus Falls the Second Time</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how the second fall of Jesus under His cross renews the pain in all the wounds of the head and members of our afflicted Lord. (Kneel)<br><br>
+R: My most gentle Jesus, / how many times You have forgiven me; / and how many times I have fallen again and begun again to offend You! / By the merits of this second fall, / give me the grace to persevere in Your love until death. / Grant, that in all my temptations, I may always have recourse to You. / I love You, Jesus, my Love with all my heart; / I am sorry that I have offended You. / Never let me offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>For the sins of His own nation<br>
+Saw Him hang in desolation<br>
+Till His spirit forth He sent.</i>`,
+
+8:`<b>The Eighth Station: Jesus Speaks to the Women</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how the women wept with compassion seeing Jesus so distressed and dripping with blood as he walked along. Jesus said to them, “Weep not so much for me, but rather for Your children.” (Kneel)<br><br>
+R: My Jesus, laden with sorrows, / I weep for the sins which I have committed against You / because of the punishment I deserve for them; / and, still more, because of the displeasure they have caused You / who have loved me with an infinite love. / It is Your love, more than the fear of hell, / which makes me weep for my sins. / My Jesus, I love You more than myself; / I am sorry that I have offended You. / Never allow me to offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>O sweet Mother! Fount of Love,<br>
+Touch my spirit from above<br>
+Make my heart with yours accord.</i>`,
+
+9:`<b>The Ninth Station: Jesus Falls the Third Time</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how Jesus Christ fell for the third time. He was extremely weak and the cruelty of His executioners was excessive; they tried to hasten His steps though He hardly had strength to move. (Kneel)<br><br>
+R: My outraged Jesus, / by the weakness You suffered in going to Calvary, / give me enough strength to overcome all human respect / and all my evil passions which have led me to despise Your friendship. / I love You, Jesus my Love, with all my heart; / I am sorry for ever having offended You. / Never permit me to offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Make me feel as Thou have felt<br>
+Make my soul to glow and melt<br>
+With the love of Christ, my Lord.</i>`,
+
+10:`<b>The Tenth Station: Jesus Is Stripped of His Garments</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how Jesus was violently stripped of His clothes by His executioners. The inner garments adhered to his lacerated flesh and the soldiers tore them off so roughly that the skin came with them. Have pity for your Savior so cruelly treated and tell Him: (Kneel)<br><br>
+R: My innocent Jesus, / by the torment You suffered in being stripped of Your garments, / help me to strip myself of all attachment for the things of earth / that I may place all my love in You who are so worthy of my love. / I love You, O Jesus, with all my heart; / I am sorry for ever having offended You. / Never let me offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Holy Mother, pierce me through<br>
+In my heart each wound renew<br>
+Of my Savior crucified.</i>`,
+
+11:`<b>The Eleventh Station: Jesus Is Nailed to the Cross</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider Jesus, thrown down upon the cross, He stretched out His arms and offered to His eternal Father the sacrifice of His life for our salvation. They nailed His hands and feet, and then, raising the cross, left Him to die in anguish. (Kneel)<br><br>
+R: My despised Jesus, / nail my heart to the cross / that it may always remain there to love You and never leave You again. / I love You more than myself; / I am sorry for ever having offended You. / Never permit me to offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Let me share with you His pain,<br>
+Who for all our sins was slain,<br>
+Who for me in torments died.</i>`,
+
+12:`<b>The Twelfth Station: Jesus Dies Upon the Cross</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how Your Jesus, after three hours of agony on the cross, is finally overwhelmed with suffering and, abandoning Himself to the weight of His body, bows His head and dies. (Kneel)<br><br>
+R: My dying Jesus, / I devoutly kiss the cross on which You would die for love of me. / I deserve, because of my sins, to die a terrible death; / but Your death is my hope. / By the merits of Your death, / give me the grace to die embracing Your feet and burning with love of You. / I yield my soul into Your hands. / I love You with my whole heart. / I am sorry that I have offended You. / Never let me offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Let me mingle tears with thee<br>
+Mourning Him who mourned for me,<br>
+All the days that I may live.</i>`,
+
+13:`<b>The Thirteenth Station: Jesus Is Taken Down from the Cross</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how, after Our Lord had died, He was taken down from the cross by two of His disciples, Joseph and Nicodemus, and placed in the arms of His afflicted Mother. She received Him with unutterable tenderness and pressed Him close to her bosom. (Kneel)<br><br>
+R: O Mother of Sorrows, / for the love of Your Son, / accept me as Your servant and pray to Him for me, / And You, my Redeemer, since you have died for me, / allow me to love You, / for I desire only You and nothing more. / I love You, Jesus my Love, / and I am sorry that I have offended You. / Never let me offend You again. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>By the cross with you to stay<br>
+There with you to weep and pray<br>
+Is all I ask of you to give.</i>`,
+
+14:`<b>The Fourteenth Station: Jesus Is Placed in the Sepulcher</b><br><br>
+V: We adore You, O Christ, and we praise You. (Genuflect)<br>
+R: Because, by Your holy cross, You have redeemed the world. (Rise)<br><br>
+V: Consider how the disciples carried the body of Jesus to its burial, while His holy Mother went with them and arranged it in the sepulcher with her own hands. They then closed the tomb and all departed. (Kneel)<br><br>
+R: Oh, my buried Jesus, / I kiss the stone that closes You in. / But You gloriously did rise again on the third day. / I beg You by Your resurrection that I may be raised gloriously on the last day, / to be united with You in heaven, to praise You and love You forever. / I love You, Jesus, and I repent of ever having offended You. / Grant that I may love You always; and then do with me as You will.<br><br>
+(Our Father, Hail Mary, Glory be.)<br><br>
+<i>Virgin of all virgins blest!<br>
+Listen to my fond request:<br>
+Let me share your grief divine.</i>`
+};
+
+const container = document.getElementById("cards");
+
+churches.forEach((c,i)=>{
+ const card=document.createElement("div");
+ card.className="card active"; // show content by default
+ card.innerHTML=`
+ <div class="card-header">${i+1}. ${c.name}</div>
+ <div class="card-content">
+ <img src="${c.img}">
+ <p style="opacity:0.8">A sacred stop for prayer and reflection during your pilgrimage.</p>
+ <button onclick="markVisited(${i+1})">✅ Mark Visited</button>
+ <button onclick="goToNextMap(${i+1})">➡ Next Church</button>
+ <div style="margin-top:15px;line-height:1.6">
+ ${meditations[i+1] || '<i>Prayer not yet added</i>'}
+ </div>
+ </div>`;
+
+ card.querySelector(".card-header").onclick=()=>card.classList.toggle("active");
+ container.appendChild(card);
+});
+
+function getVisited(){
+ return JSON.parse(localStorage.getItem('visited')||'[]');
+}
+
+function markVisited(n){
+ let visited=getVisited();
+ if(!visited.includes(n)){
+ visited.push(n);
+ localStorage.setItem('visited',JSON.stringify(visited));
+ }
+ updateProgress();
+ highlightVisited();
+ checkCompletion();
+}
+
+function updateProgress(){
+ const count=getVisited().length;
+ document.getElementById("progressText").innerText=`${count} / 14 visited`;
+ document.getElementById("progressBar").style.width=(count/14*100)+"%";
+}
+
+function highlightVisited(){
+ const visited=getVisited();
+ document.querySelectorAll(".card").forEach((c,i)=>{
+ if(visited.includes(i+1)) c.classList.add("visited");
+ });
+}
+
+function checkCompletion(){
+ if(getVisited().length===14){
+ alert("Pilgrimage complete. May your faith be strengthened.");
+ }
+}
+
+updateProgress();
+highlightVisited();
+
+// MAP
+let map, marker;
+function initMap(){
+ map=new google.maps.Map(document.getElementById("liveMap"),{
+ center:{lat:14.56,lng:121.02},zoom:12
+ });
+ marker=new google.maps.Marker({map:map});
+}
+
+navigator.geolocation.watchPosition(pos=>{
+ const loc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+ marker.setPosition(loc);
+ map.setCenter(loc);
+});
+
+function goToNextMap(n){
+ if(n>=churches.length) return;
+ const next=churches[n];
+ window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(next)}`);
+}
+
+function startAmbient(){
+ const audio=document.getElementById('ambientAudio');
+ if(audio){audio.volume=0.2; audio.play();}
+}
+
+function startJourney(){
+ window.scrollTo({top:document.querySelector('.card').offsetTop,behavior:'smooth'});
+ startAmbient();
+}
+
+</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap" async defer></script>
+
+<audio id="ambientAudio" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b4c4f.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>
